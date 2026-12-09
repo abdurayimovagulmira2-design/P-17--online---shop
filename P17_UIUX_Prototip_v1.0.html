@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P17 — Mahalliy kiyim brendi onlayn do'koni | UI/UX Prototip</title>
+<style>
+  :root {
+    --primary: #111827;
+    --accent: #0f766e;
+    --accent-light: #f0fdfa;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --muted: #64748b;
+    --danger: #dc2626;
+    --danger-bg: #fef2f2;
+    --success: #16a34a;
+    --success-bg: #f0fdf4;
+    --warning: #d97706;
+    --warning-bg: #fffbeb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); line-height: 1.5; }
+  header {
+    background: var(--card); border-bottom: 1px solid var(--border);
+    padding: 16px 24px; display: flex; justify-content: space-between; align-items: center;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .brand { font-weight: 800; font-size: 1.25rem; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; }
+  .badge { background: var(--accent-light); color: var(--accent); padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; border: 1px solid #ccfbf1; }
+  .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab-btn {
+    padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+    background: #fff; color: var(--text); font-weight: 600; font-size: 0.875rem; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .container { max-width: 1100px; margin: 24px auto; padding: 0 20px; }
+  .banner {
+    background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af;
+    padding: 12px 16px; border-radius: 10px; margin-bottom: 20px; font-size: 0.875rem;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  }
+  .btn-reset { background: #1d4ed8; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media(max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
+  .product-img {
+    width: 100%; height: 260px; border-radius: 10px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; font-weight: 700; font-size: 1.2rem;
+    margin-bottom: 16px; transition: background 0.3s, color 0.3s; border: 1px solid var(--border);
+  }
+  .opt-group { margin: 16px 0; }
+  .opt-label { font-size: 0.85rem; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; display: block; }
+  .options { display: flex; gap: 10px; flex-wrap: wrap; }
+  .opt-btn {
+    padding: 10px 18px; border-radius: 8px; border: 2px solid var(--border); background: #fff;
+    font-weight: 600; cursor: pointer; transition: all 0.15s;
+  }
+  .opt-btn.selected { border-color: var(--accent); background: var(--accent-light); color: var(--accent); }
+  .opt-btn:disabled { opacity: 0.45; cursor: not-allowed; text-decoration: line-through; background: #f1f5f9; }
+  .stock-pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; margin-top: 8px; }
+  .in-stock { background: var(--success-bg); color: var(--success); }
+  .low-stock { background: var(--warning-bg); color: var(--warning); }
+  .out-stock { background: var(--danger-bg); color: var(--danger); }
+  .form-group { margin-bottom: 12px; }
+  .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+  .form-group input, .form-group select {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem;
+  }
+  .btn-primary {
+    width: 100%; padding: 12px; background: var(--accent); color: #fff; border: none;
+    border-radius: 8px; font-weight: 700; font-size: 1rem; cursor: pointer; margin-top: 8px;
+  }
+  .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
+  .alert { padding: 12px; border-radius: 8px; margin-top: 12px; font-size: 0.9rem; font-weight: 500; }
+  .alert-success { background: var(--success-bg); color: var(--success); border: 1px solid #bbf7d0; }
+  .alert-error { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.9rem; }
+  th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { background: #f8fafc; font-weight: 700; color: var(--muted); }
+  .status-badge { padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; }
+  .st-new { background: #e0f2fe; color: #0369a1; }
+  .st-pack { background: #fef3c7; color: #b45309; }
+  .st-ship { background: #dcfce7; color: #15803d; }
+  .action-sm { padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border); background: #fff; cursor: pointer; font-size: 0.8rem; font-weight: 600; margin-right: 4px; }
+  .action-sm:hover { background: #f1f5f9; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span>UZBRAND · Onlayn Do'kon</span>
+    <span class="badge">DIK1305 · P17 Prototip</span>
+  </div>
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('catalog', this)">1. Katalog & Buyurtma</button>
+    <button class="tab-btn" onclick="switchTab('orders', this)">2. Xaridor Kabineti</button>
+    <button class="tab-btn" onclick="switchTab('admin', this)">3. Sotuvchi Paneli (Admin)</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="banner">
+    <div>
+      <strong>Namoyish ssenariysi (P17):</strong> "Qora · M" o'lchamdan <strong>1 dona</strong> qolgan. Buyurtma tasdiqlangach, keyingi xaridor "Qora · M" tugaganini, "Qora · L" va "Oq · M" hali borligini ko'radi.
+    </div>
+    <button class="btn-reset" onclick="resetDemo()">Ssenariyni qayta tiklash</button>
+  </div>
+
+  <!-- 1. KATALOG VA BUYURTMA -->
+  <div id="tab-catalog" class="section active">
+    <div class="grid-2">
+      <div class="card">
+        <div id="product-preview" class="product-img" style="background:#18181b; color:#ffffff;">
+          <div style="font-size:2.5rem; margin-bottom:8px;">👕</div>
+          <div id="preview-title">Oversize Paxta Futbolka — Qora</div>
+          <div style="font-size:0.85rem; opacity:0.8; margin-top:4px;">100% O'zbekiston paxtasi · 180 000 so'm</div>
+        </div>
+        <h3>Minimalist Oversize Futbolka</h3>
+        <p style="color:var(--muted); font-size:0.9rem; margin-top:4px;">
+          Mahalliy brendning bazaviy kolleksiyasi. Zaxira qoldig'i real vaqtda yangilanadi.
+        </p>
+
+        <div class="opt-group">
+          <span class="opt-label">1. Rangni tanlang:</span>
+          <div class="options" id="color-options"></div>
+        </div>
+
+        <div class="opt-group">
+          <span class="opt-label">2. O'lchamni tanlang:</span>
+          <div class="options" id="size-options"></div>
+        </div>
+
+        <div id="stock-indicator"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:12px;">Tezkor buyurtma rasmiylashtirish</h3>
+        <div style="background:#f8fafc; padding:12px; border-radius:8px; margin-bottom:16px; border:1px solid var(--border);">
+          <div style="font-size:0.85rem; color:var(--muted);">Tanlangan variant:</div>
+          <div style="font-weight:700; font-size:1.05rem;" id="selected-summary">Qora — M (180 000 so'm)</div>
+        </div>
+
+        <div class="form-group">
+          <label>Xaridor F.I.Sh.</label>
+          <input type="text" id="cust-name" placeholder="Masalan: Jasur Karimov" value="Jasur Karimov">
+        </div>
+        <div class="form-group">
+          <label>Telefon raqami</label>
+          <input type="text" id="cust-phone" placeholder="+998 90 123 45 67" value="+998 90 123 45 67">
+        </div>
+        <div class="form-group">
+          <label>Yetkazib berish manzili</label>
+          <input type="text" id="cust-address" placeholder="Shahar, tuman, ko'cha" value="Toshkent sh., Chilonzor 9">
+        </div>
+
+        <button id="order-btn" class="btn-primary" onclick="placeOrder()">Buyurtmani tasdiqlash</button>
+        <div id="order-feedback"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. XARIDOR KABINETI -->
+  <div id="tab-orders" class="section">
+    <div class="card">
+      <h3>Xaridor buyurtmalari va holat kuzatuvi</h3>
+      <p style="color:var(--muted); font-size:0.9rem;">Buyurtma holati sotuvchi tomonidan yangilanganda shu yerda ko'rinadi.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Buyurtma ID</th>
+            <th>Xaridor</th>
+            <th>Mahsulot varianti</th>
+            <th>Summa</th>
+            <th>Holat</th>
+          </tr>
+        </thead>
+        <tbody id="customer-orders-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 3. SOTUVCHI PANELI (ADMIN) -->
+  <div id="tab-admin" class="section">
+    <div class="grid-2">
+      <div class="card">
+        <h3>Variantlar zaxirasi (Ombor)</h3>
+        <p style="color:var(--muted); font-size:0.85rem;">Har bir rang va o'lcham kesimida aniq qoldiq.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Rang</th>
+              <th>O'lcham</th>
+              <th>Qoldiq</th>
+              <th>Boshqarish</th>
+            </tr>
+          </thead>
+          <tbody id="admin-stock-body"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Buyurtmalarni boshqarish</h3>
+        <p style="color:var(--muted); font-size:0.85rem;">Qadoqlanayotgan va jo'natilgan buyurtmalar holatini o'zgartiring.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>ID & Xaridor</th>
+              <th>Variant</th>
+              <th>Holat</th>
+              <th>Amal</th>
+            </tr>
+          </thead>
+          <tbody id="admin-orders-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const INITIAL_VARIANTS = [
+    { id: 'black-m', color: 'Qora', size: 'M', stock: 1, hex: '#18181b', textHex: '#ffffff' },
+    { id: 'black-l', color: 'Qora', size: 'L', stock: 4, hex: '#18181b', textHex: '#ffffff' },
+    { id: 'white-m', color: 'Oq', size: 'M', stock: 3, hex: '#f8fafc', textHex: '#0f172a' },
+    { id: 'white-l', color: 'Oq', size: 'L', stock: 2, hex: '#f8fafc', textHex: '#0f172a' }
+  ];
+
+  let variants = JSON.parse(localStorage.getItem('p17_variants')) || JSON.parse(JSON.stringify(INITIAL_VARIANTS));
+  let orders = JSON.parse(localStorage.getItem('p17_orders')) || [];
+  let selectedColor = 'Qora';
+  let selectedSize = 'M';
+
+  function saveState() {
+    localStorage.setItem('p17_variants', JSON.stringify(variants));
+    localStorage.setItem('p17_orders', JSON.stringify(orders));
+  }
+
+  function resetDemo() {
+    variants = JSON.parse(JSON.stringify(INITIAL_VARIANTS));
+    orders = [];
+    selectedColor = 'Qora';
+    selectedSize = 'M';
+    document.getElementById('order-feedback').innerHTML = '';
+    saveState();
+    renderAll();
+  }
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    btn.classList.add('active');
+    renderAll();
+  }
+
+  function renderCatalog() {
+    const colors = [...new Set(variants.map(v => v.color))];
+    const sizes = [...new Set(variants.map(v => v.size))];
+
+    const colorDiv = document.getElementById('color-options');
+    colorDiv.innerHTML = colors.map(c => `
+      <button class="opt-btn ${c === selectedColor ? 'selected' : ''}" onclick="selectColor('${c}')">${c}</button>
+    `).join('');
+
+    const sizeDiv = document.getElementById('size-options');
+    sizeDiv.innerHTML = sizes.map(s => {
+      const v = variants.find(item => item.color === selectedColor && item.size === s);
+      const isOut = !v || v.stock <= 0;
+      return `<button class="opt-btn ${s === selectedSize ? 'selected' : ''}" onclick="selectSize('${s}')">
+        ${s} ${isOut ? '(Tugagan)' : `(${v.stock} dona)`}
+      </button>`;
+    }).join('');
+
+    const current = variants.find(v => v.color === selectedColor && v.size === selectedSize);
+    const preview = document.getElementById('product-preview');
+    preview.style.background = current.hex;
+    preview.style.color = current.textHex;
+    document.getElementById('preview-title').innerText = `Oversize Paxta Futbolka — ${current.color}`;
+    document.getElementById('selected-summary').innerText = `${current.color} — ${current.size} (180 000 so'm)`;
+
+    const stockInd = document.getElementById('stock-indicator');
+    const orderBtn = document.getElementById('order-btn');
+
+    if (current.stock === 0) {
+      stockInd.innerHTML = `<span class="stock-pill out-stock">● Sotuvda tugagan (0 dona)</span>`;
+      orderBtn.disabled = true;
+      orderBtn.innerText = "Ushbu variant tugagan";
+    } else if (current.stock === 1) {
+      stockInd.innerHTML = `<span class="stock-pill low-stock">● Oxirgi 1 dona qoldi!</span>`;
+      orderBtn.disabled = false;
+      orderBtn.innerText = "Buyurtmani tasdiqlash";
+    } else {
+      stockInd.innerHTML = `<span class="stock-pill in-stock">● Omborda mavjud: ${current.stock} dona</span>`;
+      orderBtn.disabled = false;
+      orderBtn.innerText = "Buyurtmani tasdiqlash";
+    }
+  }
+
+  function selectColor(c) {
+    selectedColor = c;
+    document.getElementById('order-feedback').innerHTML = '';
+    renderCatalog();
+  }
+
+  function selectSize(s) {
+    selectedSize = s;
+    document.getElementById('order-feedback').innerHTML = '';
+    renderCatalog();
+  }
+
+  function placeOrder() {
+    const name = document.getElementById('cust-name').value.trim();
+    const phone = document.getElementById('cust-phone').value.trim();
+    const address = document.getElementById('cust-address').value.trim();
+    const feedback = document.getElementById('order-feedback');
+
+    if (!name || !phone || !address) {
+      feedback.innerHTML = `<div class="alert alert-error">Iltimos, barcha maydonlarni to'ldiring.</div>`;
+      return;
+    }
+
+    const variant = variants.find(v => v.color === selectedColor && v.size === selectedSize);
+    if (!variant || variant.stock <= 0) {
+      feedback.innerHTML = `<div class="alert alert-error">Kechirasiz, tanlangan variant zaxirada tugagan!</div>`;
+      renderCatalog();
+      return;
+    }
+
+    // Zaxirani kamaytirish
+    variant.stock -= 1;
+
+    const newOrder = {
+      id: 'ORD-' + (1001 + orders.length),
+      customer: name,
+      phone: phone,
+      variant: `${variant.color} · ${variant.size}`,
+      price: '180 000 so\'m',
+      status: 'Tasdiqlangan'
+    };
+    orders.unshift(newOrder);
+    saveState();
+    renderAll();
+
+    feedback.innerHTML = `<div class="alert alert-success">
+      ✅ Buyurtma <strong>${newOrder.id}</strong> qabul qilindi! Zaxira avtomatik yangilandi. Endi "${variant.color} · ${variant.size}" qoldig'i: <strong>${variant.stock} dona</strong>.
+    </div>`;
+  }
+
+  function updateStock(id, delta) {
+    const v = variants.find(item => item.id === id);
+    if (v) {
+      v.stock = Math.max(0, v.stock + delta);
+      saveState();
+      renderAll();
+    }
+  }
+
+  function changeOrderStatus(orderId, newStatus) {
+    const ord = orders.find(o => o.id === orderId);
+    if (ord) {
+      ord.status = newStatus;
+      saveState();
+      renderAll();
+    }
+  }
+
+  function renderTables() {
+    // Customer Orders
+    const custBody = document.getElementById('customer-orders-body');
+    if (orders.length === 0) {
+      custBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">Hozircha buyurtmalar yo'q. Katalogdan buyurtma bering.</td></tr>`;
+    } else {
+      custBody.innerHTML = orders.map(o => {
+        let cls = o.status === 'Tasdiqlangan' ? 'st-new' : (o.status === 'Qadoqlanmoqda' ? 'st-pack' : 'st-ship');
+        return `<tr>
+          <td><strong>${o.id}</strong></td>
+          <td>${o.customer}<br><small style="color:var(--muted)">${o.phone}</small></td>
+          <td>${o.variant}</td>
+          <td>${o.price}</td>
+          <td><span class="status-badge ${cls}">${o.status}</span></td>
+        </tr>`;
+      }).join('');
+    }
+
+    // Admin Stock
+    const stockBody = document.getElementById('admin-stock-body');
+    stockBody.innerHTML = variants.map(v => `
+      <tr>
+        <td>${v.color}</td>
+        <td><strong>${v.size}</strong></td>
+        <td><strong>${v.stock} dona</strong></td>
+        <td>
+          <button class="action-sm" onclick="updateStock('${v.id}', 1)">+1</button>
+          <button class="action-sm" onclick="updateStock('${v.id}', -1)">-1</button>
+        </td>
+      </tr>
+    `).join('');
+
+    // Admin Orders
+    const adminOrdBody = document.getElementById('admin-orders-body');
+    if (orders.length === 0) {
+      adminOrdBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted);">Buyurtmalar mavjud emas</td></tr>`;
+    } else {
+      adminOrdBody.innerHTML = orders.map(o => `
+        <tr>
+          <td><strong>${o.id}</strong><br><small>${o.customer}</small></td>
+          <td>${o.variant}</td>
+          <td><strong>${o.status}</strong></td>
+          <td>
+            <button class="action-sm" onclick="changeOrderStatus('${o.id}', 'Qadoqlanmoqda')">Qadoqlash</button>
+            <button class="action-sm" onclick="changeOrderStatus('${o.id}', 'Jo\'natildi')">Jo'natish</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+  }
+
+  function renderAll() {
+    renderCatalog();
+    renderTables();
+  }
+
+  renderAll();
+</script>
+</body>
+</html>
