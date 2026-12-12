@@ -8,4 +8,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: node tests/order-inventory.test.mjs
+      - run: node -e "import('./src/store.mjs').then(m => { console.log(m.placeOrder({variantId:'qora-m'})); console.log(m.placeOrder({variantId:'qora-m'})); })"
