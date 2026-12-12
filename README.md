@@ -1,2 +1,2 @@
 # P 17 -online - shop
-P17-Mahalliy kiyim brendlari uchun onlayn do'kon.Ishga tushirish: node tests/order-inventory,test.mjs
+P17 Onlayn do'kon- Abdurayimova Gulmira (swe_25-102A)
