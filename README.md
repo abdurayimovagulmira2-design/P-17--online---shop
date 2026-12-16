@@ -1,2 +1,2 @@
 # P 17 -online - shop
-P17 Onlayn do'kon- Abdurayimova Gulmira (swe_25-102A)
+sinov buyrug'i:node --test tests/order-inventory.test.mjs
